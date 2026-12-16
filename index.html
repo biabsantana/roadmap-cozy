@@ -222,6 +222,14 @@
         </div>
       </div>
 
+      <!-- Capacity Conflict Alert Banner -->
+      <div id="conflictBanner" class="hidden mt-3.5 rounded-2xl bg-terracotta/15 border border-terracotta/45 px-4 py-3 flex items-start gap-3">
+        <span class="text-base leading-none mt-0.5">🍂</span>
+        <div class="text-xs text-espresso space-y-1 flex-1">
+          <div class="font-bold text-wine">Atenção: Conflito de Capacity detectado no Quarter</div>
+          <div class="leading-relaxed text-espresso/90 italic opacity-80">(Arraste as tarefas na linha do tempo para resolver)</div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -300,14 +308,6 @@
           </div>
         </div>
 
-      </div>
-    </div>
-    <!-- Capacity Conflict Alert Banner -->
-    <div id="conflictBanner" class="hidden mt-4 rounded-2xl bg-terracotta/15 border border-terracotta/45 px-4 py-3 flex items-start gap-3">
-      <span class="text-base leading-none mt-0.5">🍂</span>
-      <div class="text-xs text-espresso space-y-1 flex-1">
-        <div class="font-bold text-wine">Atenção: Conflito de Capacity detectado no Quarter</div>
-        <div id="conflictDetails" class="leading-relaxed text-espresso/90"></div>
       </div>
     </div>
   </main>
@@ -1200,7 +1200,6 @@
     }
     function renderConflictBanner(sprintsData) {
       const banner = document.getElementById('conflictBanner');
-      const details = document.getElementById('conflictDetails');
       const conflictedSprints = sprintsData.filter(s => s.conflicts.length > 0);
 
       if (isPresentationMode || conflictedSprints.length === 0) {
@@ -1208,14 +1207,6 @@
         return;
       }
 
-      const messages = conflictedSprints.map(sp => {
-        const parts = sp.conflicts.map(c =>
-          `Faltando <strong>${formatNum(c.missing)} ${c.label}</strong> em ${c.ranges.map(r => formatConflictRangeLabel(r.startDay, r.endDay)).join(', ')} (precisa de ${formatNum(c.demanded)}, tem ${formatNum(c.available)} disponíveis)`
-        );
-        return `<strong>Sprint ${sp.num}:</strong> ${parts.join(' e ')}`;
-      });
-
-      details.innerHTML = messages.join(' &nbsp;•&nbsp; ') + ' <span class="italic opacity-80">(Arraste as tarefas na linha do tempo para resolver)</span>';
       banner.classList.remove('hidden');
     }
 
