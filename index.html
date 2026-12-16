@@ -1040,8 +1040,7 @@
           available: { PD: 0, BE: 0, FE: 0 }, // valores do dia mais apertado da sprint
           demanded: { PD: 0, BE: 0, FE: 0 },
           conflicts: [],
-          conflictDays: { PD: new Set(), BE: new Set(), FE: new Set() },
-          absentPeople: []
+          conflictDays: { PD: new Set(), BE: new Set(), FE: new Set() }
         };
         const firstDay = (num - 1) * 10 + 1;
         const lastDay = num * 10;
@@ -1080,15 +1079,6 @@
           }
         });
         return sp;
-      });
-      // Nomes das pessoas ausentes em cada sprint (apenas informativo)
-      state.absences.forEach(abs => {
-        getAbsenceSprintImpacts(abs).forEach(imp => {
-          const sp = sprints[imp.sprintNum - 1];
-          if (sp && sp.conflictDays[abs.role]) {
-            sp.absentPeople.push(`${abs.name.split('(')[0].trim()} (${abs.role})`);
-          }
-        });
       });
       return sprints;
     }
@@ -1505,15 +1495,6 @@
                 </div>
               </div>
             </div>
-            ${sp.absentPeople.length > 0 ? `
-              <div class="mt-1.5 pt-1 border-t border-sand/70 flex flex-wrap gap-1">
-                ${sp.absentPeople.map(p => `
-                  <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-cream border border-sand text-[9.5px] font-medium text-coffee">
-                    🌴 ${escapeHTML(p)}
-                  </span>
-                `).join('')}
-              </div>
-            ` : ''}
           </div>
         `;
       }).join('');
