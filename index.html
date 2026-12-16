@@ -222,14 +222,6 @@
         </div>
       </div>
 
-      <!-- Capacity Conflict Alert Banner -->
-      <div id="conflictBanner" class="hidden mt-3.5 rounded-2xl bg-terracotta/15 border border-terracotta/45 px-4 py-3 flex items-start gap-3">
-        <span class="text-base leading-none mt-0.5">🍂</span>
-        <div class="text-xs text-espresso space-y-1 flex-1">
-          <div class="font-bold text-wine">Atenção: Conflito de Capacity detectado no Quarter</div>
-          <div id="conflictDetails" class="leading-relaxed text-espresso/90"></div>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -289,11 +281,19 @@
           <!-- Rows injected via JS -->
         </div>
 
+        <!-- Vacations & Absences (single row, bars on the same timeline scale) -->
+        <div id="absenceBarsSection" class="hidden grid grid-cols-12 border-t border-sand bg-beige/40">
+          <div class="col-span-4 px-5 py-2.5 border-r border-sand flex items-center">
+            <span class="text-xs font-bold text-espresso">🌴 Férias & Ausências</span>
+          </div>
+          <div id="absenceBarsTrack" class="col-span-8 relative sprint-grid-bg"></div>
+        </div>
         <!-- Sprint Capacity Summary Footer -->
         <div id="sprintCapacitySummary" class="grid grid-cols-12 bg-beige/95 border-t border-sand rounded-b-3xl">
           <div class="col-span-4 px-5 py-3 border-r border-sand flex flex-col justify-center">
             <span class="text-xs font-bold text-espresso">Ocupação da Squad por Sprint</span>
             <span id="teamBaseSummary" class="text-[11px] text-mediumBrown">Base: 1 PD • 3 BE • 2 FE</span>
+            <span class="text-[10px] text-mediumBrown/70 mt-0.5">Demanda / disponível no dia mais apertado de cada sprint</span>
           </div>
           <div id="sprintCapacityFooter" class="col-span-8 grid grid-cols-6 divide-x divide-sand/70">
             <!-- Capacity cards injected via JS -->
@@ -302,8 +302,21 @@
 
       </div>
     </div>
+    <!-- Capacity Conflict Alert Banner -->
+    <div id="conflictBanner" class="hidden mt-4 rounded-2xl bg-terracotta/15 border border-terracotta/45 px-4 py-3 flex items-start gap-3">
+      <span class="text-base leading-none mt-0.5">🍂</span>
+      <div class="text-xs text-espresso space-y-1 flex-1">
+        <div class="font-bold text-wine">Atenção: Conflito de Capacity detectado no Quarter</div>
+        <div id="conflictDetails" class="leading-relaxed text-espresso/90"></div>
+      </div>
+    </div>
   </main>
 
+  <!-- Floating Tooltip for Vacation Bar Hover -->
+  <div id="absenceTooltip" class="hidden fixed z-50 pointer-events-none bg-espresso text-cream rounded-2xl px-3.5 py-2.5 shadow-xl border border-taupe/40 text-xs space-y-0.5">
+    <div id="absenceTooltipTitle" class="font-bold text-sm text-cream"></div>
+    <div id="absenceTooltipDates" class="text-[11px] text-sand"></div>
+  </div>
   <!-- Floating Tooltip for Task Hover -->
   <div id="taskTooltip" class="hidden fixed z-50 pointer-events-none max-w-sm bg-espresso text-cream rounded-2xl p-3.5 shadow-xl border border-taupe/40 text-xs space-y-1.5">
     <div class="flex items-center justify-between gap-2">
@@ -973,83 +986,113 @@
       return impacts;
     }
 
-    // --- CAPACITY & CONFLICT ENGINE (PER STAGE ALLOCATION) ---
+    // --- CAPACITY & CONFLICT ENGINE (DAY-BY-DAY, PER STAGE ALLOCATION) ---
+    // Compara, para cada dia útil da timeline (1..60), a demanda das etapas com a
+    // disponibilidade do time (base menos ausências que cobrem aquele dia).
     function calculateSprintCapacity() {
-      const sprints = [1, 2, 3, 4, 5, 6].map(num => ({
-        num,
-        available: {
-          PD: Number(state.teamBase.PD) || 0,
-          BE: Number(state.teamBase.BE) || 0,
-          FE: Number(state.teamBase.FE) || 0
-        },
-        demanded: { PD: 0, BE: 0, FE: 0 },
-        conflicts: [],
-        absentPeople: []
-      }));
-
-      // Deduct proportional absences and collect people's names per sprint
-      state.absences.forEach(abs => {
-        const impacts = getAbsenceSprintImpacts(abs);
-        impacts.forEach(imp => {
-          const sp = sprints[imp.sprintNum - 1];
-          if (sp && sp.available[abs.role] !== undefined) {
-            sp.available[abs.role] = Math.max(0, Math.round((sp.available[abs.role] - imp.lostCapacity) * 10) / 10);
-            const cleanName = abs.name.split('(')[0].trim();
-            sp.absentPeople.push(`${cleanName} (${abs.role})`);
-          }
-        });
+      const ROLES = ['PD', 'BE', 'FE'];
+      const TOLERANCE = 0.05;
+      const DAY_MS = 1000 * 60 * 60 * 24;
+      const { startDate, endDate } = getQuarterBounds();
+      const totalCal = Math.round((endDate - startDate) / DAY_MS) + 1;
+      const slot = totalCal / TOTAL_DAYS; // dias corridos que cada dia útil da timeline representa
+      const dayAvail = {};
+      const dayDemand = {};
+      ROLES.forEach(role => {
+        dayAvail[role] = new Array(TOTAL_DAYS + 1).fill(Number(state.teamBase[role]) || 0);
+        dayDemand[role] = new Array(TOTAL_DAYS + 1).fill(0);
       });
-
-      // Sum demand per STAGE (each stage only allocates its roles during its specific day window)
+      // Disponibilidade por dia: desconta a fração do dia coberta por cada ausência
+      state.absences.forEach(abs => {
+        if (!dayAvail[abs.role]) return;
+        const aStart = parseLocalDate(abs.startDate);
+        const aEnd = parseLocalDate(abs.endDate);
+        if (!aStart || !aEnd || aEnd < aStart) return;
+        const offStart = Math.round((aStart - startDate) / DAY_MS);
+        const offEnd = Math.round((aEnd - startDate) / DAY_MS) + 1;
+        const count = Number(abs.count) || 1;
+        for (let d = 1; d <= TOTAL_DAYS; d++) {
+          const overlap = Math.min(d * slot, offEnd) - Math.max((d - 1) * slot, offStart);
+          if (overlap > 0) {
+            dayAvail[abs.role][d] = Math.max(0, dayAvail[abs.role][d] - count * (overlap / slot));
+          }
+        }
+      });
+      // Demanda por dia: cada etapa só aloca seus papéis nos dias em que está ativa
       state.initiatives.forEach(init => {
         init.tasks.forEach(task => {
           let cursorDay = task.startDay;
-
           (task.stages || []).forEach(st => {
             const stDays = Math.max(1, Number(st.days) || 1);
             const stStart = cursorDay;
             const stEnd = Math.min(TOTAL_DAYS, cursorDay + stDays - 1);
             const req = st.req || { PD: 0, BE: 0, FE: 0 };
-
-            sprints.forEach(sp => {
-              const spStartDay = (sp.num - 1) * 10 + 1;
-              const spEndDay = sp.num * 10;
-              const ovStart = Math.max(stStart, spStartDay);
-              const ovEnd = Math.min(stEnd, spEndDay);
-
-              if (ovEnd >= ovStart) {
-                const activeDaysInSprint = ovEnd - ovStart + 1;
-                const weight = activeDaysInSprint / 10;
-                sp.demanded.PD = Math.round((sp.demanded.PD + (Number(req.PD) || 0) * weight) * 10) / 10;
-                sp.demanded.BE = Math.round((sp.demanded.BE + (Number(req.BE) || 0) * weight) * 10) / 10;
-                sp.demanded.FE = Math.round((sp.demanded.FE + (Number(req.FE) || 0) * weight) * 10) / 10;
-              }
-            });
-
+            for (let d = stStart; d <= stEnd; d++) {
+              ROLES.forEach(role => { dayDemand[role][d] += Number(req[role]) || 0; });
+            }
             cursorDay = stEnd + 1;
           });
         });
       });
-
-      const roleLabels = { PD: 'PD', BE: 'BE', FE: 'FE' };
-      sprints.forEach(sp => {
-        ['PD', 'BE', 'FE'].forEach(role => {
-          if (sp.demanded[role] > sp.available[role] + 0.01) {
-            const missing = Math.round((sp.demanded[role] - sp.available[role]) * 10) / 10;
+      const sprints = [1, 2, 3, 4, 5, 6].map(num => {
+        const sp = {
+          num,
+          available: { PD: 0, BE: 0, FE: 0 }, // valores do dia mais apertado da sprint
+          demanded: { PD: 0, BE: 0, FE: 0 },
+          conflicts: [],
+          conflictDays: { PD: new Set(), BE: new Set(), FE: new Set() },
+          absentPeople: []
+        };
+        const firstDay = (num - 1) * 10 + 1;
+        const lastDay = num * 10;
+        ROLES.forEach(role => {
+          let worst = null;
+          const days = [];
+          for (let d = firstDay; d <= lastDay; d++) {
+            const dem = dayDemand[role][d];
+            const av = dayAvail[role][d];
+            const gap = dem - av;
+            if (!worst || gap > worst.gap + 1e-9 || (Math.abs(gap - worst.gap) <= 1e-9 && dem > worst.dem)) {
+              worst = { dem, av, gap };
+            }
+            if (gap > TOLERANCE) {
+              days.push(d);
+              sp.conflictDays[role].add(d);
+            }
+          }
+          sp.demanded[role] = Math.round(worst.dem * 10) / 10;
+          sp.available[role] = Math.round(worst.av * 10) / 10;
+          if (days.length > 0) {
+            const ranges = [];
+            days.forEach(d => {
+              const last = ranges[ranges.length - 1];
+              if (last && last.endDay === d - 1) last.endDay = d;
+              else ranges.push({ startDay: d, endDay: d });
+            });
             sp.conflicts.push({
               role,
-              label: roleLabels[role],
+              label: role,
               demanded: sp.demanded[role],
               available: sp.available[role],
-              missing
+              missing: Math.max(0.1, Math.round(worst.gap * 10) / 10),
+              ranges
             });
           }
         });
+        return sp;
       });
-
+      // Nomes das pessoas ausentes em cada sprint (apenas informativo)
+      state.absences.forEach(abs => {
+        getAbsenceSprintImpacts(abs).forEach(imp => {
+          const sp = sprints[imp.sprintNum - 1];
+          if (sp && sp.conflictDays[abs.role]) {
+            sp.absentPeople.push(`${abs.name.split('(')[0].trim()} (${abs.role})`);
+          }
+        });
+      });
       return sprints;
     }
-
+    // Uma tarefa está em conflito se alguma etapa pede um papel em um dia que está em gargalo
     function taskHasConflict(task, sprintsData) {
       let cursorDay = task.startDay;
       for (const st of (task.stages || [])) {
@@ -1057,22 +1100,33 @@
         const stStart = cursorDay;
         const stEnd = Math.min(TOTAL_DAYS, cursorDay + stDays - 1);
         const req = st.req || { PD: 0, BE: 0, FE: 0 };
-
-        for (const sp of sprintsData) {
-          if (sp.conflicts.length === 0) continue;
-          const spStartDay = (sp.num - 1) * 10 + 1;
-          const spEndDay = sp.num * 10;
-          if (Math.max(stStart, spStartDay) <= Math.min(stEnd, spEndDay)) {
-            for (const c of sp.conflicts) {
-              if ((Number(req[c.role]) || 0) > 0) return true;
-            }
+        for (let d = stStart; d <= stEnd; d++) {
+          const sp = sprintsData[dayToSprintNum(d) - 1];
+          if (!sp) continue;
+          for (const role of ['PD', 'BE', 'FE']) {
+            if ((Number(req[role]) || 0) > 0 && sp.conflictDays[role].has(d)) return true;
           }
         }
         cursorDay = stEnd + 1;
       }
       return false;
     }
-
+    // Rótulo de datas (dd/mm–dd/mm) de um intervalo de dias úteis da timeline
+    function formatConflictRangeLabel(startDay, endDay) {
+      const startIso = dayToIsoDate(startDay);
+      let endIso = startIso;
+      if (endDay >= TOTAL_DAYS) {
+        endIso = dayToIsoDate(TOTAL_DAYS + 1);
+      } else {
+        const next = parseLocalDate(dayToIsoDate(endDay + 1));
+        next.setDate(next.getDate() - 1);
+        endIso = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+      }
+      if (endIso < startIso) endIso = startIso;
+      return startIso === endIso
+        ? formatShortDateBR(startIso)
+        : `${formatShortDateBR(startIso)}–${formatShortDateBR(endIso)}`;
+    }
     function getTaskPeakRoles(task) {
       const peak = { PD: 0, BE: 0, FE: 0 };
       (task.stages || []).forEach(st => {
@@ -1102,8 +1156,58 @@
       renderConflictBanner(sprintsData);
       renderRoadmapRows(sprintsData);
       renderSprintFooter(sprintsData);
+      renderAbsenceBars();
     }
-
+    function renderAbsenceBars() {
+      const section = document.getElementById('absenceBarsSection');
+      const track = document.getElementById('absenceBarsTrack');
+      const DAY_MS = 1000 * 60 * 60 * 24;
+      const { startDate, endDate } = getQuarterBounds();
+      const totalCal = Math.round((endDate - startDate) / DAY_MS) + 1;
+      const items = state.absences.map(abs => {
+        const s = parseLocalDate(abs.startDate);
+        const e = parseLocalDate(abs.endDate);
+        if (!s || !e || e < s) return null;
+        const sOff = Math.round((s - startDate) / DAY_MS);
+        const eOff = Math.round((e - startDate) / DAY_MS);
+        if (eOff < 0 || sOff > totalCal - 1) return null;
+        const cs = Math.max(0, sOff);
+        const ce = Math.min(totalCal - 1, eOff);
+        const left = (cs / totalCal) * 100;
+        const width = Math.max(2, ((ce - cs + 1) / totalCal) * 100);
+        return { abs, left, width, lane: 0 };
+      }).filter(Boolean).sort((a, b) => a.left - b.left);
+      if (isPresentationMode || items.length === 0) {
+        section.classList.add('hidden');
+        track.innerHTML = '';
+        return;
+      }
+      // Ausências que se sobrepõem no tempo ficam em faixas empilhadas dentro da mesma linha
+      const laneEnds = [];
+      items.forEach(it => {
+        let lane = laneEnds.findIndex(end => end <= it.left);
+        if (lane === -1) { lane = laneEnds.length; laneEnds.push(0); }
+        laneEnds[lane] = it.left + it.width;
+        it.lane = lane;
+      });
+      const LANE_H = 28;
+      const PAD = 8;
+      track.style.height = `${Math.max(44, laneEnds.length * LANE_H + PAD * 2 - 4)}px`;
+      track.innerHTML = items.map(({ abs, left, width, lane }) => {
+        const cleanName = abs.name.split('(')[0].trim() || abs.name;
+        const range = `${formatShortDateBR(abs.startDate)} → ${formatShortDateBR(abs.endDate)}`;
+        return `
+          <div style="left: ${left}%; width: ${width}%; top: ${PAD + lane * LANE_H}px; background: repeating-linear-gradient(45deg, rgba(140,122,107,0.22) 0 6px, rgba(140,122,107,0.10) 6px 12px);"
+            onmouseenter="showAbsenceTooltip(event, ${state.absences.indexOf(abs)})"
+            onmousemove="moveAbsenceTooltip(event)"
+            onmouseleave="hideAbsenceTooltip()"
+            class="absolute h-6 rounded-xl border-2 border-dashed border-taupe text-coffee px-2 flex items-center overflow-hidden min-w-0">
+            <span class="text-[10.5px] font-semibold truncate min-w-0">🌴 ${escapeHTML(cleanName)} (${escapeHTML(abs.role)}) • ${range}</span>
+          </div>
+        `;
+      }).join('');
+      section.classList.remove('hidden');
+    }
     function renderConflictBanner(sprintsData) {
       const banner = document.getElementById('conflictBanner');
       const details = document.getElementById('conflictDetails');
@@ -1116,7 +1220,7 @@
 
       const messages = conflictedSprints.map(sp => {
         const parts = sp.conflicts.map(c =>
-          `Faltando <strong>${formatNum(c.missing)} ${c.label}</strong> (precisa de ${formatNum(c.demanded)}, tem ${formatNum(c.available)} disponíveis)`
+          `Faltando <strong>${formatNum(c.missing)} ${c.label}</strong> em ${c.ranges.map(r => formatConflictRangeLabel(r.startDay, r.endDay)).join(', ')} (precisa de ${formatNum(c.demanded)}, tem ${formatNum(c.available)} disponíveis)`
         );
         return `<strong>Sprint ${sp.num}:</strong> ${parts.join(' e ')}`;
       });
@@ -1390,13 +1494,13 @@
                 ${hasConflict ? '<span class="text-[9px] px-1.5 py-0.2 rounded-full bg-wine/15 text-wine font-bold">Gargalo</span>' : '<span class="text-[9px] text-coffee/80">✓ OK</span>'}
               </div>
               <div class="space-y-0.5 leading-tight">
-                <div class="${sp.demanded.PD > sp.available.PD + 0.01 ? 'font-bold text-wine' : ''}">
+                <div class="${sp.conflictDays.PD.size > 0 ? 'font-bold text-wine' : ''}">
                   PD: ${formatNum(sp.demanded.PD)} / ${formatNum(sp.available.PD)}
                 </div>
-                <div class="${sp.demanded.BE > sp.available.BE + 0.01 ? 'font-bold text-wine' : ''}">
+                <div class="${sp.conflictDays.BE.size > 0 ? 'font-bold text-wine' : ''}">
                   BE: ${formatNum(sp.demanded.BE)} / ${formatNum(sp.available.BE)}
                 </div>
-                <div class="${sp.demanded.FE > sp.available.FE + 0.01 ? 'font-bold text-wine' : ''}">
+                <div class="${sp.conflictDays.FE.size > 0 ? 'font-bold text-wine' : ''}">
                   FE: ${formatNum(sp.demanded.FE)} / ${formatNum(sp.available.FE)}
                 </div>
               </div>
@@ -1458,6 +1562,24 @@
       tooltip.style.top = `${Math.max(12, y)}px`;
     }
 
+    function moveAbsenceTooltip(e) {
+      const tip = document.getElementById('absenceTooltip');
+      const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
+      const y = Math.min(window.innerHeight - tip.offsetHeight - 12, e.clientY + 14);
+      tip.style.left = `${Math.max(12, x)}px`;
+      tip.style.top = `${Math.max(12, y)}px`;
+    }
+    function showAbsenceTooltip(e, index) {
+      const abs = state.absences[index];
+      if (!abs) return;
+      document.getElementById('absenceTooltipTitle').textContent = `${abs.name} (${abs.role})`;
+      document.getElementById('absenceTooltipDates').textContent = `📅 ${formatDateBR(abs.startDate)} até ${formatDateBR(abs.endDate)}`;
+      document.getElementById('absenceTooltip').classList.remove('hidden');
+      moveAbsenceTooltip(e);
+    }
+    function hideAbsenceTooltip() {
+      document.getElementById('absenceTooltip').classList.add('hidden');
+    }
     function hideTaskTooltip() {
       document.getElementById('taskTooltip').classList.add('hidden');
     }
