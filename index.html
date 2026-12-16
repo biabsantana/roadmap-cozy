@@ -149,10 +149,6 @@
             <span id="todayLabel" class="text-[11px] font-semibold text-mediumBrown w-20 text-right">Sprint 2</span>
           </div>
 
-          <button onclick="toggleAllInitiatives()"
-            class="px-3.5 py-2 rounded-2xl bg-cream hover:bg-sand/50 border border-sand text-xs font-semibold text-espresso transition">
-            <span id="toggleAllText">Recolher Tudo</span>
-          </button>
 
           <button onclick="openTeamModal()"
             class="px-3.5 py-2 rounded-2xl bg-cream hover:bg-sand/50 border border-sand text-xs font-semibold text-espresso transition flex items-center gap-1.5">
@@ -165,10 +161,6 @@
             💾 Backup & Exportar
           </button>
 
-          <button onclick="openInitiativeModal()"
-            class="px-4 py-2 rounded-2xl bg-coffee hover:bg-espresso text-cream text-xs font-semibold shadow-pill transition">
-            + Nova Iniciativa
-          </button>
 
           <button onclick="togglePresentationMode()" title="Ocultar botões para apresentar"
             class="px-3 py-2 rounded-2xl bg-taupe/20 hover:bg-taupe/30 border border-taupe/30 text-xs font-semibold text-espresso transition">
@@ -240,9 +232,16 @@
 
         <!-- Months & 6 Sprints Header -->
         <div class="grid grid-cols-12 border-b border-sand bg-beige rounded-t-3xl">
-          <div class="col-span-4 px-5 py-3.5 flex items-center justify-between border-r border-sand">
-            <span class="text-xs font-bold uppercase tracking-wider text-mediumBrown">Iniciativas & Tarefas</span>
-            <span class="text-[11px] text-mediumBrown/80">Capacity / Etapas</span>
+          <div class="col-span-4 px-5 py-3.5 flex flex-col justify-center gap-2 border-r border-sand">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-mediumBrown">Iniciativas & Tarefas</span>
+              <button id="toggleAllBtn" onclick="toggleAllInitiatives()" aria-label="Expandir ou recolher todas as iniciativas"
+                class="w-6 h-6 rounded-lg bg-cream hover:bg-sand/70 border border-sand text-espresso text-xs font-bold flex items-center justify-center shrink-0 transition">▾</button>
+            </div>
+            <button id="newInitiativeBtn" onclick="openInitiativeModal()"
+              class="self-start px-2.5 py-1 rounded-xl bg-beige hover:bg-sand/70 border border-sand text-[11px] font-semibold text-espresso transition">
+              + Nova Iniciativa
+            </button>
           </div>
 
           <div class="col-span-8 grid grid-cols-3">
@@ -1137,6 +1136,9 @@
       document.getElementById('monthName1').textContent = state.months[1];
       document.getElementById('monthName2').textContent = state.months[2];
       document.getElementById('absenceCountBadge').textContent = state.absences.length;
+      document.getElementById('toggleAllBtn').textContent = state.initiatives.some(i => !i.collapsed) ? '▾' : '▸';
+      document.getElementById('toggleAllBtn').classList.toggle('hidden', isPresentationMode);
+      document.getElementById('newInitiativeBtn').classList.toggle('hidden', isPresentationMode);
 
       const slider = document.getElementById('todaySlider');
       slider.value = state.todayPercent;
@@ -1771,7 +1773,6 @@
     function toggleAllInitiatives() {
       const anyExpanded = state.initiatives.some(i => !i.collapsed);
       state.initiatives.forEach(i => { i.collapsed = anyExpanded; });
-      document.getElementById('toggleAllText').textContent = anyExpanded ? 'Expandir Tudo' : 'Recolher Tudo';
       saveState();
       renderAll();
     }
