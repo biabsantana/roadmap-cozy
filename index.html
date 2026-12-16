@@ -113,11 +113,6 @@
         <!-- Editable Team & Quarter Title -->
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="editInlineText('teamBadge', 'Liga / Nome do Time')" title="Clique para editar Liga / Time"
-              class="editable-inline inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cream border border-sand font-serif italic text-[13px] font-semibold tracking-wide text-coffee">
-              <span id="teamBadgeDisplay">Tribo Experiência Digital • Squad Aurora</span>
-              <span class="edit-icon text-[10px] opacity-60 not-italic font-sans">✎</span>
-            </button>
             <button onclick="editInlineText('quarterLabel', 'Período / Quarter')" title="Clique para editar Quarter"
               class="editable-inline inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-terracotta/15 border border-terracotta/30 text-xs font-bold text-wine">
               <span id="quarterLabelDisplay">Q1 2027</span>
@@ -131,9 +126,9 @@
           </div>
 
           <h1 onclick="editInlineText('mainTitle', 'Título do Roadmap')" title="Clique para editar o título"
-            class="editable-inline inline-flex items-center gap-2 font-serif text-2xl sm:text-3xl font-bold text-espresso cursor-pointer">
+            class="editable-inline inline-flex items-center gap-2 font-serif italic text-2xl sm:text-3xl font-semibold tracking-wide text-espresso cursor-pointer">
             <span id="mainTitleDisplay">Roadmap Trimestral • Squad Aurora</span>
-            <span class="edit-icon text-sm font-sans font-normal text-mediumBrown opacity-60">✎</span>
+            <span class="edit-icon text-sm font-sans font-normal not-italic text-mediumBrown opacity-60">✎</span>
           </h1>
           <p id="editHintText" class="text-xs sm:text-sm text-mediumBrown">
             Clique nos títulos para personalizar o time/quarter • Arraste tarefas na linha do tempo (1 sprint = 10 dias úteis).
@@ -1122,7 +1117,6 @@
 
     // --- RENDERING ---
     function renderAll() {
-      document.getElementById('teamBadgeDisplay').textContent = state.teamBadge;
       document.getElementById('mainTitleDisplay').textContent = state.mainTitle;
       document.getElementById('quarterLabelDisplay').textContent = state.quarterLabel;
       document.getElementById('quarterYearDisplay').textContent = state.quarterYear;
