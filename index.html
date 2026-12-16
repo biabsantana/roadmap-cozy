@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -87,17 +87,17 @@
       
       <!-- Editable Team, Quarter & Title -->
       <div class="space-y-1">
-        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wider uppercase text-mediumBrown">
-          <!-- Editable Team Name -->
-          <span onclick="editInlineText('teamName')" title="Clique para editar o nome do time"
-                class="editable-field cursor-pointer hover:text-espresso inline-flex items-center gap-1.5 px-1.5 py-0.5 -ml-1.5 rounded-lg hover:bg-beige transition">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Cute Serif Italic Team/League Name -->
+          <span onclick="editInlineText('teamName')" title="Clique para editar o nome da Liga e do Time"
+                class="editable-field cursor-pointer font-serif italic text-base md:text-lg font-medium text-coffee hover:text-espresso inline-flex items-center gap-1.5 px-2 py-0.5 -ml-2 rounded-xl hover:bg-beige transition">
             <span id="teamNameDisplay">Tribo Experiência Digital • Squad Aurora</span>
-            <svg class="edit-pencil w-3 h-3 opacity-0 transition-opacity text-terracotta hide-in-presentation" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <svg class="edit-pencil w-3.5 h-3.5 opacity-0 transition-opacity text-terracotta hide-in-presentation" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
           </span>
-          <span>•</span>
+          <span class="text-sand">•</span>
           <!-- Editable Quarter -->
           <span onclick="editInlineText('quarter')" title="Clique para editar o Quarter"
-                class="editable-field cursor-pointer bg-beige hover:bg-sand/70 px-2.5 py-0.5 rounded-full border border-sand text-coffee inline-flex items-center gap-1 transition">
+                class="editable-field cursor-pointer bg-beige hover:bg-sand/70 px-3 py-0.5 rounded-full border border-sand text-xs font-semibold text-coffee inline-flex items-center gap-1 transition">
             <span id="quarterDisplay">Q1 2027</span>
             <svg class="edit-pencil w-3 h-3 opacity-0 transition-opacity text-terracotta hide-in-presentation" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
           </span>
@@ -192,7 +192,7 @@
     <!-- Roadmap Container -->
     <div class="bg-white/70 border border-sand rounded-3xl shadow-xs overflow-hidden">
       <div class="overflow-x-auto">
-        <div class="min-w-[1020px] relative" id="timelineWrapper">
+        <div class="min-w-[1040px] relative" id="timelineWrapper">
 
           <!-- Months & 6 Sprints Header -->
           <div class="grid grid-cols-[290px_1fr] border-b border-sand bg-beige">
@@ -221,7 +221,7 @@
                 </div>
               </div>
 
-              <!-- 6 Bi-weekly Sprints Row -->
+              <!-- 6 Bi-weekly Sprints Row with exact date ranges -->
               <div class="grid grid-cols-6 text-center text-xs font-semibold text-mediumBrown" id="sprintsHeader">
                 <!-- Sprint 1 to Sprint 6 injected via JS -->
               </div>
@@ -316,17 +316,17 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label class="block text-[11px] text-mediumBrown mb-1">Product Design (PD)</label>
-              <input id="taskReqPD" type="number" min="0" max="5" value="0"
+              <input id="taskReqPD" type="number" min="0" max="5" step="0.5" value="0"
                      class="w-full bg-white border border-sand rounded-xl px-2.5 py-2 text-center font-semibold text-espresso" />
             </div>
             <div>
               <label class="block text-[11px] text-mediumBrown mb-1">Back-end (BE)</label>
-              <input id="taskReqBE" type="number" min="0" max="10" value="0"
+              <input id="taskReqBE" type="number" min="0" max="10" step="0.5" value="0"
                      class="w-full bg-white border border-sand rounded-xl px-2.5 py-2 text-center font-semibold text-espresso" />
             </div>
             <div>
               <label class="block text-[11px] text-mediumBrown mb-1">Front-end (FE)</label>
-              <input id="taskReqFE" type="number" min="0" max="10" value="0"
+              <input id="taskReqFE" type="number" min="0" max="10" step="0.5" value="0"
                      class="w-full bg-white border border-sand rounded-xl px-2.5 py-2 text-center font-semibold text-espresso" />
             </div>
           </div>
@@ -364,17 +364,12 @@
         <input type="hidden" id="initId" />
         <div>
           <label class="block font-semibold text-espresso mb-1">Título da Iniciativa Macro</label>
-          <input id="initName" type="text" required placeholder="Ex: Novo Fluxo de Onboarding Inteligente"
+          <input id="initName" type="text" required placeholder="Ex: Novo Fluxo de Checkout Express"
                  class="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-espresso focus:outline-none focus:border-coffee" />
         </div>
         <div>
           <label class="block font-semibold text-espresso mb-1">Tag / Frente (Opcional)</label>
-          <input id="initTag" type="text" placeholder="Ex: ONBOARDING • CORE"
-                 class="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-espresso focus:outline-none focus:border-coffee" />
-        </div>
-        <div>
-          <label class="block font-semibold text-espresso mb-1">Tag / Frente (Opcional)</label>
-          <input id="initTag" type="text" placeholder="Ex: MODERA • RE"
+          <input id="initTag" type="text" placeholder="Ex: CHECKOUT • CONVERSÃO"
                  class="w-full bg-white border border-sand rounded-xl px-3.5 py-2.5 text-espresso focus:outline-none focus:border-coffee" />
         </div>
         <p class="text-[11px] text-mediumBrown bg-beige p-3 rounded-xl border border-sand">
@@ -401,19 +396,36 @@
     </div>
   </div>
 
-  <!-- MODAL: Team Capacity & Absences -->
+  <!-- MODAL: Team Capacity & Date-Based Absences -->
   <div id="teamModal" class="fixed inset-0 bg-espresso/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-cream border border-sand rounded-3xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+    <div class="bg-cream border border-sand rounded-3xl max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-sand pb-3">
         <div>
-          <h3 class="font-editorial text-xl font-bold text-espresso">Time & Férias</h3>
-          <p class="text-xs text-mediumBrown">Configure o tamanho da squad e em quais Sprints há ausências</p>
+          <h3 class="font-editorial text-xl font-bold text-espresso">Time, Calendário & Férias</h3>
+          <p class="text-xs text-mediumBrown">Informe as datas exatas das férias e o sistema calcula a fração por Sprint</p>
         </div>
         <button onclick="closeTeamModal()" class="text-mediumBrown hover:text-espresso p-1">✕</button>
       </div>
 
-      <!-- Base Team Size -->
-      <div class="bg-beige/80 border border-sand rounded-2xl p-4 space-y-3 text-xs">
+      <!-- Quarter Calendar Reference + Base Team Size -->
+      <div class="bg-beige/80 border border-sand rounded-2xl p-4 space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3 pb-3 border-b border-sand/80">
+          <div>
+            <label class="block font-semibold text-espresso mb-1">Ano do Quarter</label>
+            <input id="quarterYear" type="number" min="2024" max="2035"
+                   class="w-full bg-white border border-sand rounded-xl px-3 py-2 font-semibold text-espresso" />
+          </div>
+          <div>
+            <label class="block font-semibold text-espresso mb-1">Mês Inicial do Quarter</label>
+            <select id="quarterStartMonth" class="w-full bg-white border border-sand rounded-xl px-3 py-2 font-semibold text-espresso">
+              <option value="1">Q1 (Janeiro a Março)</option>
+              <option value="4">Q2 (Abril a Junho)</option>
+              <option value="7">Q3 (Julho a Setembro)</option>
+              <option value="10">Q4 (Outubro a Dezembro)</option>
+            </select>
+          </div>
+        </div>
+
         <span class="font-bold text-espresso block">Tamanho Base da Squad (Sem férias)</span>
         <div class="grid grid-cols-3 gap-3">
           <div>
@@ -433,18 +445,19 @@
           </div>
         </div>
         <div class="flex justify-end">
-          <button onclick="saveBaseCapacity()" class="bg-coffee text-cream px-4 py-1.5 rounded-xl font-semibold hover:bg-espresso">
-            Salvar Tamanho do Time
+          <button onclick="saveBaseCapacity()" class="bg-coffee text-cream px-4 py-2 rounded-xl font-semibold hover:bg-espresso transition">
+            Salvar Calendário & Time
           </button>
         </div>
       </div>
 
-      <!-- Add Absence -->
+      <!-- Add Date-based Absence -->
       <div class="space-y-3 text-xs">
-        <span class="font-bold text-espresso block">Cadastrar Férias / Ausência</span>
+        <span class="font-bold text-espresso block">Cadastrar Férias / Ausência por Data</span>
         <form id="absenceForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white border border-sand p-3.5 rounded-2xl">
           <div class="sm:col-span-2">
-            <input id="absLabel" type="text" required placeholder="Nome / Motivo (ex: Férias Ana - PD)"
+            <label class="block text-[11px] text-mediumBrown mb-1">Pessoa / Motivo</label>
+            <input id="absLabel" type="text" required placeholder="Ex: Férias Clara (PD)"
                    class="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-espresso" />
           </div>
           <div>
@@ -461,12 +474,14 @@
                    class="w-full bg-cream border border-sand rounded-xl px-2.5 py-2 text-espresso" />
           </div>
           <div>
-            <label class="block text-[11px] text-mediumBrown mb-1">Da Sprint</label>
-            <select id="absStart" class="w-full bg-cream border border-sand rounded-xl px-2.5 py-2 text-espresso"></select>
+            <label class="block text-[11px] text-mediumBrown mb-1">Data de Início</label>
+            <input id="absStartDate" type="date" required
+                   class="w-full bg-cream border border-sand rounded-xl px-2.5 py-2 text-espresso" />
           </div>
           <div>
-            <label class="block text-[11px] text-mediumBrown mb-1">Até a Sprint</label>
-            <select id="absEnd" class="w-full bg-cream border border-sand rounded-xl px-2.5 py-2 text-espresso"></select>
+            <label class="block text-[11px] text-mediumBrown mb-1">Data de Fim (Retorno no dia seguinte)</label>
+            <input id="absEndDate" type="date" required
+                   class="w-full bg-cream border border-sand rounded-xl px-2.5 py-2 text-espresso" />
           </div>
           <div class="sm:col-span-2 flex justify-end pt-1">
             <button type="submit" class="bg-terracotta hover:bg-coffee text-cream font-semibold px-4 py-2 rounded-xl transition">
@@ -546,19 +561,10 @@
   </div>
 
   <!-- EMBEDDED_STATE_ANCHOR -->
-  <script id="embeddedStateScript" type="application/json">null</script>
+  <script id="embedded-state" type="application/json">null</script>
 
   <script>
-    // --- CONSTANTS & DEFAULT STATE ---
-    const SPRINTS = [
-      { num: 1, label: 'Sprint 1', sub: '1ª Quinz.' },
-      { num: 2, label: 'Sprint 2', sub: '2ª Quinz.' },
-      { num: 3, label: 'Sprint 3', sub: '1ª Quinz.' },
-      { num: 4, label: 'Sprint 4', sub: '2ª Quinz.' },
-      { num: 5, label: 'Sprint 5', sub: '1ª Quinz.' },
-      { num: 6, label: 'Sprint 6', sub: '2ª Quinz.' }
-    ];
-
+    // --- CONSTANTS & DEFAULT STATE (100% FICTITIOUS DATA) ---
     const TASK_STYLES = {
       discovery_pm: {
         label: 'Discovery PM/PD',
@@ -584,22 +590,24 @@
       teamName: 'Tribo Experiência Digital • Squad Aurora',
       quarter: 'Q1 2027',
       mainTitle: 'Roadmap Trimestral • Squad Aurora',
+      year: 2027,
+      startMonth: 1, // 1 = Jan, 4 = Abr, 7 = Jul, 10 = Out
       months: ['Janeiro', 'Fevereiro', 'Março'],
       todayPct: 12,
       baseCapacity: { PD: 1, BE: 3, FE: 2 },
       absences: [
-        { id: 'abs-1', label: 'Férias Camila (PD)', role: 'PD', count: 1, start: 1, end: 1 }
+        // Clara (PD) sai dia 08/01 e volta dia 24/01 -> pega metade da Sprint 1 (8 dias) e metade da Sprint 2 (9 dias)
+        { id: 'abs-1', label: 'Férias Clara (PD)', role: 'PD', count: 1, startDate: '2027-01-08', endDate: '2027-01-23' }
       ],
       initiatives: [
         {
           id: 'init-1',
-          name: 'Novo Fluxo de Onboarding Inteligente',
-          tag: 'ONBOARDING • CORE',
+          name: 'Novo Fluxo de Checkout Express',
+          tag: 'CHECKOUT • CONVERSÃO',
           expanded: true,
           tasks: [
-            // Conflito intencional na Sprint 1: Camila (PD) está de férias na Sprint 1, mas a tarefa pede 1 PD!
             { id: 't-101', name: 'Discovery de jornada e protótipo', type: 'discovery_pm', start: 1, end: 1, req: { PD: 1, BE: 0, FE: 0 } },
-            { id: 't-102', name: 'Arquitetura de integração e APIs', type: 'discovery_tech', start: 2, end: 2, req: { PD: 0, BE: 1, FE: 0 } },
+            { id: 't-102', name: 'Arquitetura de pagamentos e APIs', type: 'discovery_tech', start: 2, end: 2, req: { PD: 0, BE: 1, FE: 0 } },
             { id: 't-103', name: 'Implementação do fluxo e telemetria', type: 'delivery', start: 3, end: 5, req: { PD: 0, BE: 2, FE: 2 } }
           ]
         },
@@ -615,7 +623,7 @@
         },
         {
           id: 'init-3',
-          name: 'Painel de Autoatendimento do Cliente',
+          name: 'Refatoração da Jornada de Onboarding',
           tag: 'SELF-SERVICE',
           expanded: true,
           tasks: [
@@ -629,23 +637,23 @@
     let state = loadState();
 
     function loadState() {
-      // 1. Check if this is a portable exported HTML with embedded state
+      // 1. Check portable HTML embedded state
       try {
-        const embeddedEl = document.getElementById('embeddedStateScript');
+        const embeddedEl = document.getElementById('embedded-state');
         if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
           const parsedEmbedded = JSON.parse(embeddedEl.textContent);
           if (parsedEmbedded && parsedEmbedded.initiatives) {
-            return parsedEmbedded;
+            return migrateStateIfNeeded(parsedEmbedded);
           }
         }
       } catch (e) {
         console.warn('Sem estado embutido válido', e);
       }
 
-      // 2. Fallback to localStorage
+      // 2. LocalStorage (v3 with exact dates)
       try {
-        const saved = localStorage.getItem('cozy_roadmap_sprints_v2');
-        if (saved) return JSON.parse(saved);
+        const saved = localStorage.getItem('cozy_roadmap_v3_dates');
+        if (saved) return migrateStateIfNeeded(JSON.parse(saved));
       } catch (e) {
         console.error('Erro ao ler localStorage', e);
       }
@@ -653,9 +661,16 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    function migrateStateIfNeeded(s) {
+      if (!s.year) s.year = 2027;
+      if (!s.startMonth) s.startMonth = 1;
+      if (!Array.isArray(s.absences)) s.absences = [];
+      return s;
+    }
+
     function saveState() {
       try {
-        localStorage.setItem('cozy_roadmap_sprints_v2', JSON.stringify(state));
+        localStorage.setItem('cozy_roadmap_v3_dates', JSON.stringify(state));
       } catch (e) {
         console.error('Erro ao salvar localStorage', e);
       }
@@ -676,58 +691,161 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    // --- DATE & SPRINT CALENDAR ENGINE ---
+    function getSprintRanges() {
+      const ranges = [];
+      const year = Number(state.year) || 2027;
+      const startM = Number(state.startMonth) || 1;
+
+      for (let mOffset = 0; mOffset < 3; mOffset++) {
+        const month = startM + mOffset;
+        const lastDayOfMonth = new Date(year, month, 0).getDate();
+
+        // First half of month: 1 to 15
+        const s1Num = mOffset * 2 + 1;
+        const s1Start = new Date(year, month - 1, 1, 0, 0, 0);
+        const s1End = new Date(year, month - 1, 15, 23, 59, 59);
+        ranges.push({
+          num: s1Num,
+          label: `Sprint ${s1Num}`,
+          dateLabel: `${pad2(1)}/${pad2(month)} – ${pad2(15)}/${pad2(month)}`,
+          start: s1Start,
+          end: s1End,
+          totalDays: 15
+        });
+
+        // Second half of month: 16 to end of month
+        const s2Num = mOffset * 2 + 2;
+        const s2Start = new Date(year, month - 1, 16, 0, 0, 0);
+        const s2End = new Date(year, month - 1, lastDayOfMonth, 23, 59, 59);
+        ranges.push({
+          num: s2Num,
+          label: `Sprint ${s2Num}`,
+          dateLabel: `${pad2(16)}/${pad2(month)} – ${pad2(lastDayOfMonth)}/${pad2(month)}`,
+          start: s2Start,
+          end: s2End,
+          totalDays: lastDayOfMonth - 15
+        });
+      }
+      return ranges;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function parseLocalDate(isoStr, endOfDay = false) {
+      if (!isoStr) return null;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return endOfDay ? new Date(y, m - 1, d, 23, 59, 59) : new Date(y, m - 1, d, 0, 0, 0);
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    // Calculates proportional overlap of an absence inside each sprint (0.0 to 1.0 * count)
+    function getAbsenceSprintImpacts(abs, sprintRanges) {
+      const aStart = parseLocalDate(abs.startDate, false);
+      const aEnd = parseLocalDate(abs.endDate, true);
+      if (!aStart || !aEnd || aEnd < aStart) return [];
+
+      const impacts = [];
+      const msPerDay = 1000 * 60 * 60 * 24;
+
+      sprintRanges.forEach(sp => {
+        const overlapStart = aStart > sp.start ? aStart : sp.start;
+        const overlapEnd = aEnd < sp.end ? aEnd : sp.end;
+
+        if (overlapEnd >= overlapStart) {
+          const overlapDays = Math.round((overlapEnd - overlapStart) / msPerDay);
+          const ratio = Math.min(1, Math.max(0, overlapDays / sp.totalDays));
+          // Round impact to 1 decimal place (e.g., 0.5 person)
+          const lostCapacity = Math.round(ratio * abs.count * 10) / 10;
+          const pct = Math.round(ratio * 100);
+          if (lostCapacity > 0) {
+            impacts.push({
+              sprintNum: sp.num,
+              overlapDays,
+              pct,
+              lostCapacity
+            });
+          }
+        }
+      });
+
+      return impacts;
+    }
+
+    function formatNum(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+    }
+
     // --- CAPACITY & CONFLICT ENGINE ---
     function calculateSprintMetrics() {
+      const sprintRanges = getSprintRanges();
       const metrics = {};
-      for (let s = 1; s <= 6; s++) {
-        const avail = { ...state.baseCapacity };
-        const sprintAbsences = [];
 
-        state.absences.forEach(abs => {
-          if (s >= abs.start && s <= abs.end) {
-            avail[abs.role] = Math.max(0, avail[abs.role] - abs.count);
-            sprintAbsences.push(abs);
-          }
-        });
-
-        const used = { PD: 0, BE: 0, FE: 0 };
-        state.initiatives.forEach(init => {
-          init.tasks.forEach(task => {
-            if (s >= task.start && s <= task.end) {
-              used.PD += Number(task.req.PD || 0);
-              used.BE += Number(task.req.BE || 0);
-              used.FE += Number(task.req.FE || 0);
-            }
-          });
-        });
-
-        const humanConflicts = [];
-        if (used.PD > avail.PD) {
-          const diff = used.PD - avail.PD;
-          humanConflicts.push(`Faltando ${diff} PD (precisa de ${used.PD}, tem ${avail.PD} ${avail.PD === 1 ? 'disponível' : 'disponíveis'})`);
-        }
-        if (used.BE > avail.BE) {
-          const diff = used.BE - avail.BE;
-          humanConflicts.push(`Faltando ${diff} BE (precisa de ${used.BE}, tem ${avail.BE} ${avail.BE === 1 ? 'disponível' : 'disponíveis'})`);
-        }
-        if (used.FE > avail.FE) {
-          const diff = used.FE - avail.FE;
-          humanConflicts.push(`Faltando ${diff} FE (precisa de ${used.FE}, tem ${avail.FE} ${avail.FE === 1 ? 'disponível' : 'disponíveis'})`);
-        }
-
-        metrics[s] = {
-          avail,
-          used,
-          sprintAbsences,
-          humanConflicts,
-          hasConflict: humanConflicts.length > 0,
-          conflictRoles: {
-            PD: used.PD > avail.PD,
-            BE: used.BE > avail.BE,
-            FE: used.FE > avail.FE
-          }
+      sprintRanges.forEach(sp => {
+        metrics[sp.num] = {
+          range: sp,
+          avail: { ...state.baseCapacity },
+          used: { PD: 0, BE: 0, FE: 0 },
+          sprintAbsences: [],
+          humanConflicts: [],
+          hasConflict: false,
+          conflictRoles: { PD: false, BE: false, FE: false }
         };
-      }
+      });
+
+      // Subtract proportional absence impacts by date
+      state.absences.forEach(abs => {
+        const impacts = getAbsenceSprintImpacts(abs, sprintRanges);
+        impacts.forEach(imp => {
+          const m = metrics[imp.sprintNum];
+          if (m) {
+            m.avail[abs.role] = Math.max(0, Math.round((m.avail[abs.role] - imp.lostCapacity) * 10) / 10);
+            m.sprintAbsences.push({
+              label: abs.label,
+              role: abs.role,
+              lost: imp.lostCapacity,
+              pct: imp.pct
+            });
+          }
+        });
+      });
+
+      // Sum task demands per sprint
+      state.initiatives.forEach(init => {
+        init.tasks.forEach(task => {
+          for (let s = task.start; s <= task.end; s++) {
+            if (metrics[s]) {
+              metrics[s].used.PD = Math.round((metrics[s].used.PD + Number(task.req.PD || 0)) * 10) / 10;
+              metrics[s].used.BE = Math.round((metrics[s].used.BE + Number(task.req.BE || 0)) * 10) / 10;
+              metrics[s].used.FE = Math.round((metrics[s].used.FE + Number(task.req.FE || 0)) * 10) / 10;
+            }
+          }
+        });
+      });
+
+      // Detect conflicts
+      sprintRanges.forEach(sp => {
+        const m = metrics[sp.num];
+        ['PD', 'BE', 'FE'].forEach(role => {
+          if (m.used[role] > m.avail[role]) {
+            const diff = Math.round((m.used[role] - m.avail[role]) * 10) / 10;
+            m.conflictRoles[role] = true;
+            m.hasConflict = true;
+            const dispWord = m.avail[role] === 1 ? 'disponível' : 'disponíveis';
+            m.humanConflicts.push(
+              `Faltando ${formatNum(diff)} ${role} (precisa de ${formatNum(m.used[role])}, tem ${formatNum(m.avail[role])} ${dispWord})`
+            );
+          }
+        });
+      });
+
       return metrics;
     }
 
@@ -745,6 +863,7 @@
     // --- RENDERING ---
     function renderAll() {
       renderHeaderTexts();
+      populateSprintSelects();
       const metrics = calculateSprintMetrics();
       renderSprintsHeader(metrics);
       renderInitiatives(metrics);
@@ -767,12 +886,13 @@
 
     function renderSprintsHeader(metrics) {
       const container = document.getElementById('sprintsHeader');
-      container.innerHTML = SPRINTS.map(sp => {
+      const ranges = getSprintRanges();
+      container.innerHTML = ranges.map(sp => {
         const isConflict = metrics[sp.num].hasConflict;
         return `
-          <div class="py-2 px-2 border-r border-sand/70 last:border-r-0 flex flex-col items-center justify-center ${isConflict ? 'bg-crimsonBg text-crimson' : ''}">
+          <div class="py-2 px-1.5 border-r border-sand/70 last:border-r-0 flex flex-col items-center justify-center ${isConflict ? 'bg-crimsonBg text-crimson' : ''}">
             <span class="font-bold flex items-center gap-1">${sp.label} ${isConflict ? '⚠️' : ''}</span>
-            <span class="text-[10px] opacity-75 font-normal">${sp.sub}</span>
+            <span class="text-[10px] opacity-80 font-normal">${sp.dateLabel}</span>
           </div>
         `;
       }).join('');
@@ -831,7 +951,7 @@
 
         const gridColsBg = `
           <div class="absolute inset-0 grid grid-cols-6 pointer-events-none">
-            ${SPRINTS.map(sp => `<div class="border-r border-sand/50 last:border-r-0 ${metrics[sp.num].hasConflict ? 'bg-crimsonBg/30' : ''}"></div>`).join('')}
+            ${[1, 2, 3, 4, 5, 6].map(sNum => `<div class="border-r border-sand/50 last:border-r-0 ${metrics[sNum].hasConflict ? 'bg-crimsonBg/30' : ''}"></div>`).join('')}
           </div>
         `;
 
@@ -883,9 +1003,9 @@
               const isConflict = taskHasConflict(task, metrics);
 
               const reqBadges = [];
-              if (task.req.PD > 0) reqBadges.push(`${task.req.PD} PD`);
-              if (task.req.BE > 0) reqBadges.push(`${task.req.BE} BE`);
-              if (task.req.FE > 0) reqBadges.push(`${task.req.FE} FE`);
+              if (task.req.PD > 0) reqBadges.push(`${formatNum(task.req.PD)} PD`);
+              if (task.req.BE > 0) reqBadges.push(`${formatNum(task.req.BE)} BE`);
+              if (task.req.FE > 0) reqBadges.push(`${formatNum(task.req.FE)} FE`);
 
               return `
                 <div class="grid grid-cols-[290px_1fr] items-center min-h-[46px] border-b border-sand/35 last:border-b-0 group">
@@ -945,9 +1065,10 @@
 
     function renderCapacityFooter(metrics) {
       const container = document.getElementById('capacityFooterGrid');
-      container.innerHTML = SPRINTS.map(sp => {
+      const ranges = getSprintRanges();
+      container.innerHTML = ranges.map(sp => {
         const m = metrics[sp.num];
-        const absTitle = m.sprintAbsences.map(a => `• ${a.label} (-${a.count} ${a.role})`).join('\n');
+        const absTitle = m.sprintAbsences.map(a => `• ${a.label} (-${formatNum(a.lost)} ${a.role} | ${a.pct}% da sprint)`).join('\n');
 
         return `
           <div class="p-3 flex flex-col justify-between gap-2 text-[11px] transition-colors ${m.hasConflict ? 'bg-crimsonBg' : 'bg-cream/50'}"
@@ -956,21 +1077,21 @@
             <div class="space-y-1">
               <div class="flex items-center justify-between px-2 py-0.5 rounded-md ${m.conflictRoles.PD ? 'bg-crimson text-white font-bold' : 'bg-beige text-espresso'}">
                 <span>PD</span>
-                <span>${m.used.PD} de ${m.avail.PD} disp.</span>
+                <span>${formatNum(m.used.PD)} / ${formatNum(m.avail.PD)} disp.</span>
               </div>
               <div class="flex items-center justify-between px-2 py-0.5 rounded-md ${m.conflictRoles.BE ? 'bg-crimson text-white font-bold' : 'bg-beige text-espresso'}">
                 <span>BE</span>
-                <span>${m.used.BE} de ${m.avail.BE} disp.</span>
+                <span>${formatNum(m.used.BE)} / ${formatNum(m.avail.BE)} disp.</span>
               </div>
               <div class="flex items-center justify-between px-2 py-0.5 rounded-md ${m.conflictRoles.FE ? 'bg-crimson text-white font-bold' : 'bg-beige text-espresso'}">
                 <span>FE</span>
-                <span>${m.used.FE} de ${m.avail.FE} disp.</span>
+                <span>${formatNum(m.used.FE)} / ${formatNum(m.avail.FE)} disp.</span>
               </div>
             </div>
 
             ${m.sprintAbsences.length > 0 ? `
               <div class="text-[10px] text-center bg-sand/70 text-coffee font-semibold px-1.5 py-0.5 rounded-md truncate">
-                🏖️ ${m.sprintAbsences.map(a => a.label).join(', ')}
+                🏖️ ${m.sprintAbsences.map(a => `${a.label} (${a.pct}%)`).join(', ')}
               </div>
             ` : '<div class="h-4"></div>'}
           </div>
@@ -1155,14 +1276,19 @@
 
     // --- TASK MODAL ---
     function populateSprintSelects() {
-      const options = SPRINTS.map(sp => `<option value="${sp.num}">${sp.label} (${sp.sub})</option>`).join('');
-      ['taskStart', 'taskEnd', 'absStart', 'absEnd'].forEach(id => {
-        document.getElementById(id).innerHTML = options;
+      const ranges = getSprintRanges();
+      const options = ranges.map(sp => `<option value="${sp.num}">${sp.label} (${sp.dateLabel})</option>`).join('');
+      ['taskStart', 'taskEnd'].forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = options;
+        if (cur) el.value = cur;
       });
     }
 
     function openTaskModal(initId, taskId = null) {
       if (document.body.classList.contains('presentation-mode')) return;
+      populateSprintSelects();
       const modal = document.getElementById('taskModal');
       document.getElementById('taskInitId').value = initId;
       document.getElementById('taskId').value = taskId || '';
@@ -1215,9 +1341,9 @@
         start,
         end,
         req: {
-          PD: parseInt(document.getElementById('taskReqPD').value, 10) || 0,
-          BE: parseInt(document.getElementById('taskReqBE').value, 10) || 0,
-          FE: parseInt(document.getElementById('taskReqFE').value, 10) || 0,
+          PD: parseFloat(document.getElementById('taskReqPD').value) || 0,
+          BE: parseFloat(document.getElementById('taskReqBE').value) || 0,
+          FE: parseFloat(document.getElementById('taskReqFE').value) || 0,
         }
       };
 
@@ -1307,11 +1433,21 @@
       renderAll();
     }
 
-    // --- TEAM & ABSENCES MODAL ---
+    // --- TEAM & DATE-BASED ABSENCES MODAL ---
     function openTeamModal() {
+      document.getElementById('quarterYear').value = state.year || 2027;
+      document.getElementById('quarterStartMonth').value = state.startMonth || 1;
       document.getElementById('capPD').value = state.baseCapacity.PD;
       document.getElementById('capBE').value = state.baseCapacity.BE;
       document.getElementById('capFE').value = state.baseCapacity.FE;
+
+      // Default date inputs to start of selected quarter
+      const defaultDate = `${state.year || 2027}-${pad2(state.startMonth || 1)}-01`;
+      if (!document.getElementById('absStartDate').value) {
+        document.getElementById('absStartDate').value = defaultDate;
+        document.getElementById('absEndDate').value = defaultDate;
+      }
+
       renderAbsencesList();
 
       const modal = document.getElementById('teamModal');
@@ -1326,14 +1462,31 @@
     }
 
     function saveBaseCapacity() {
+      const newYear = parseInt(document.getElementById('quarterYear').value, 10) || 2027;
+      const newStartMonth = parseInt(document.getElementById('quarterStartMonth').value, 10) || 1;
+
+      // Auto-update month names if user switched quarter preset
+      const monthNamesByQuarter = {
+        1: ['Janeiro', 'Fevereiro', 'Março'],
+        4: ['Abril', 'Maio', 'Junho'],
+        7: ['Julho', 'Agosto', 'Setembro'],
+        10: ['Outubro', 'Novembro', 'Dezembro']
+      };
+      if (state.startMonth !== newStartMonth && monthNamesByQuarter[newStartMonth]) {
+        state.months = [...monthNamesByQuarter[newStartMonth]];
+      }
+
+      state.year = newYear;
+      state.startMonth = newStartMonth;
       state.baseCapacity = {
         PD: parseInt(document.getElementById('capPD').value, 10) || 0,
         BE: parseInt(document.getElementById('capBE').value, 10) || 0,
         FE: parseInt(document.getElementById('capFE').value, 10) || 0,
       };
       saveState();
+      renderAbsencesList();
       renderAll();
-      showToast('Tamanho base da squad atualizado!');
+      showToast('Calendário e tamanho da squad atualizados!');
     }
 
     function renderAbsencesList() {
@@ -1342,37 +1495,55 @@
         list.innerHTML = `<p class="text-mediumBrown italic">Nenhuma ausência cadastrada.</p>`;
         return;
       }
-      list.innerHTML = state.absences.map(abs => `
-        <div class="flex items-center justify-between bg-beige border border-sand rounded-xl px-3 py-2">
-          <div>
-            <span class="font-semibold text-espresso">${abs.label}</span>
-            <span class="text-mediumBrown block text-[11px]">
-              -${abs.count} ${abs.role} • ${abs.start === abs.end ? `Sprint ${abs.start}` : `Sprint ${abs.start} até Sprint ${abs.end}`}
-            </span>
+
+      const sprintRanges = getSprintRanges();
+
+      list.innerHTML = state.absences.map(abs => {
+        const impacts = getAbsenceSprintImpacts(abs, sprintRanges);
+        const impactBadges = impacts.length > 0
+          ? impacts.map(imp => `<span class="inline-block bg-terracotta/15 text-coffee font-semibold px-2 py-0.5 rounded-md text-[10px]">Sprint ${imp.sprintNum} (-${formatNum(imp.lostCapacity)} ${abs.role} • ${imp.pct}%)</span>`).join(' ')
+          : `<span class="text-[10px] text-mediumBrown italic">Fora das datas deste quarter</span>`;
+
+        return `
+          <div class="flex items-start justify-between gap-2 bg-beige border border-sand rounded-xl px-3.5 py-2.5">
+            <div class="space-y-1">
+              <div>
+                <span class="font-bold text-espresso">${abs.label}</span>
+                <span class="text-mediumBrown text-[11px] ml-1.5">(${abs.count} ${abs.role})</span>
+              </div>
+              <div class="text-[11px] text-coffee font-medium">
+                📅 ${formatDateBR(abs.startDate)} até ${formatDateBR(abs.endDate)}
+              </div>
+              <div class="flex flex-wrap gap-1 pt-0.5">
+                ${impactBadges}
+              </div>
+            </div>
+            <button onclick="removeAbsence('${abs.id}')" class="text-crimson hover:underline font-semibold shrink-0">Remover</button>
           </div>
-          <button onclick="removeAbsence('${abs.id}')" class="text-crimson hover:underline font-semibold">Remover</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     document.getElementById('absenceForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const start = parseInt(document.getElementById('absStart').value, 10);
-      const end = Math.max(start, parseInt(document.getElementById('absEnd').value, 10));
+      const startDate = document.getElementById('absStartDate').value;
+      let endDate = document.getElementById('absEndDate').value;
+      if (endDate < startDate) endDate = startDate;
 
       state.absences.push({
         id: 'abs-' + Date.now(),
         label: document.getElementById('absLabel').value.trim(),
         role: document.getElementById('absRole').value,
         count: parseInt(document.getElementById('absCount').value, 10) || 1,
-        start,
-        end
+        startDate,
+        endDate
       });
 
       document.getElementById('absLabel').value = '';
       saveState();
       renderAbsencesList();
       renderAll();
+      showToast('Ausência adicionada e capacity recalculado!');
     });
 
     function removeAbsence(id) {
@@ -1421,7 +1592,7 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && Array.isArray(imported.initiatives)) {
-            state = imported;
+            state = migrateStateIfNeeded(imported);
             saveState();
             renderAll();
             closeBackupModal();
@@ -1437,9 +1608,7 @@
     }
 
     function exportPortableHTML() {
-      // Clone current HTML document and inject current state into embeddedStateScript
       const docClone = document.documentElement.cloneNode(true);
-      // Clean presentation mode or open modals in the clone
       docClone.querySelector('body').classList.remove('presentation-mode');
       ['taskModal', 'initiativeModal', 'teamModal', 'inlineEditModal', 'backupModal'].forEach(id => {
         const el = docClone.querySelector(`#${id}`);
@@ -1451,7 +1620,7 @@
       const toastEl = docClone.querySelector('#toastMsg');
       if (toastEl) toastEl.classList.add('hidden');
 
-      const stateScript = docClone.querySelector('#embeddedStateScript');
+      const stateScript = docClone.querySelector('#embedded-state');
       if (stateScript) {
         stateScript.textContent = JSON.stringify(state);
       }
@@ -1464,7 +1633,6 @@
     }
 
     // Boot
-    populateSprintSelects();
     renderAll();
   </script>
 </body>
