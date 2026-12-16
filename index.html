@@ -555,14 +555,16 @@
         <label class="w-full text-left p-3.5 rounded-2xl bg-beige border border-sand hover:bg-sand/40 transition flex items-center justify-between cursor-pointer">
           <div>
             <div class="font-bold text-sm text-espresso">📥 Importar Backup JSON (v1 ou v2)</div>
-            <div class="text-[11px] text-mediumBrown">Carrega um backup antigo ou atual sem perder compatibilidade.</div>
-          </div>
-          <span class="text-base">↑</span>
-          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-        </label>
-      </div>
+          <div class="text-[11px] text-mediumBrown">Carrega um backup antigo ou atual sem perder compatibilidade.</div>
+        </div>
+        <span class="text-base">↑</span>
+        <input id="importJsonInput" type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+      </label>
+    </div>
 
-      <div class="pt-2 border-t border-sand flex items-center justify-between">
+    <div id="backupStatusBanner" class="hidden rounded-xl bg-coffee/10 border border-coffee/30 px-3 py-2 text-[11px] font-semibold text-coffee"></div>
+
+    <div class="pt-2 border-t border-sand flex items-center justify-between">
         <button onclick="resetToDefaultData()" class="text-[11px] text-wine hover:underline font-semibold">
           Restaurar exemplo padrão
         </button>
@@ -707,11 +709,48 @@
         schemaVersion: CURRENT_SCHEMA_VERSION
       };
 
+      // Preserve custom header names from any v1 schema variations
+      if (raw.leagueTitle && !raw.teamBadge) migrated.teamBadge = raw.leagueTitle;
+      if (raw.title && !raw.mainTitle) migrated.mainTitle = raw.title;
+      if (raw.quarter && !raw.quarterLabel) migrated.quarterLabel = raw.quarter;
+
       if (!Array.isArray(migrated.months) || migrated.months.length !== 3) {
         migrated.months = ['Janeiro', 'Fevereiro', 'Março'];
       }
       if (!migrated.teamBase) migrated.teamBase = { PD: 1, BE: 3, FE: 2 };
-      if (!Array.isArray(migrated.absences)) migrated.absences = [];
+      if (!Array.isArray(migrated.absences)) {
+        migrated.absences = [];
+      } else {
+        const y = Number(migrated.quarterYear) || 2027;
+        const qMatch = String(migrated.quarterLabel || '').match(/Q([1-4])/i);
+        const q = qMatch ? Number(qMatch[1]) : 1;
+        const startMonth = (q - 1) * 3;
+        const sprintDates = [
+          { start: new Date(y, startMonth, 1), end: new Date(y, startMonth, 15) },
+          { start: new Date(y, startMonth, 16), end: new Date(y, startMonth + 1, 0) },
+          { start: new Date(y, startMonth + 1, 1), end: new Date(y, startMonth + 1, 15) },
+          { start: new Date(y, startMonth + 1, 16), end: new Date(y, startMonth + 2, 0) },
+          { start: new Date(y, startMonth + 2, 1), end: new Date(y, startMonth + 2, 15) },
+          { start: new Date(y, startMonth + 2, 16), end: new Date(y, startMonth + 3, 0) }
+        ];
+        migrated.absences = migrated.absences.map((abs, aIdx) => {
+          if (abs.startDate && abs.endDate) return abs;
+          const spList = Array.isArray(abs.sprints) && abs.sprints.length > 0 ? abs.sprints : [1];
+          const minSp = Math.max(1, Math.min(6, Math.min(...spList)));
+          const maxSp = Math.max(1, Math.min(6, Math.max(...spList)));
+          const sObj = sprintDates[minSp - 1].start;
+          const eObj = sprintDates[maxSp - 1].end;
+          const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          return {
+            id: abs.id || `abs-mig-${aIdx}-${Date.now()}`,
+            name: abs.name || 'Ausência',
+            role: abs.role || 'BE',
+            count: Number(abs.count) || 1,
+            startDate: fmt(sObj),
+            endDate: fmt(eObj)
+          };
+        });
+      }
 
       migrated.initiatives = (migrated.initiatives || []).map((init, idx) => {
         const initDepsSet = new Set(
@@ -1852,6 +1891,8 @@
     // --- BACKUP & PORTABILITY ---
     function openBackupModal() {
       const modal = document.getElementById('backupModal');
+      const statusEl = document.getElementById('backupStatusBanner');
+      if (statusEl) statusEl.classList.add('hidden');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -1875,18 +1916,34 @@
     }
 
     function importJSON(event) {
-      const file = event.target.files?.[0];
+      const input = event.target;
+      const file = input.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
+        const statusEl = document.getElementById('backupStatusBanner');
         try {
           const parsed = JSON.parse(e.target.result);
+          const sourceVer = parsed.schemaVersion || 1;
           state = migrateStateToLatest(parsed);
           saveState();
-          closeBackupModal();
           renderAll();
+          if (statusEl) {
+            statusEl.textContent = `✓ Backup (v${sourceVer}) importado com sucesso! ${state.initiatives.length} iniciativa(s) restaurada(s).`;
+            statusEl.classList.remove('hidden');
+          }
+          setTimeout(() => {
+            if (statusEl) statusEl.classList.add('hidden');
+            closeBackupModal();
+          }, 1200);
         } catch (err) {
           console.error('Arquivo JSON inválido:', err);
+          if (statusEl) {
+            statusEl.textContent = '⚠️ Não foi possível ler o arquivo JSON. Verifique se o formato é válido.';
+            statusEl.classList.remove('hidden');
+          }
+        } finally {
+          input.value = '';
         }
       };
       reader.readAsText(file);
