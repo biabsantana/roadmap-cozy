@@ -1868,8 +1868,7 @@
         document.getElementById('taskStartDate').value = defaultIso;
         document.getElementById('taskStartDateHelper').textContent = 'Sprint 1 (Dia 1)';
         renderStageRowsInModal([
-          { id: 'st-new-1', type: 'DISCOVERY_PM', days: 4, req: { PD: 1, BE: 0, FE: 0 } },
-          { id: 'st-new-2', type: 'DELIVERY', days: 8, req: { PD: 0, BE: 1, FE: 1 } }
+          { id: 'st-new-1', type: '', days: 0, req: { PD: 0, BE: 0, FE: 0 } }
         ]);
         delBtn.classList.add('hidden');
       }
