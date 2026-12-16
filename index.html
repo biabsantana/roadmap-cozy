@@ -1233,14 +1233,16 @@
             if (peakRoles.FE > 0) capBadges.push(`${formatNum(peakRoles.FE)} FE`);
 
             // Build segmented multi-stage blocks inside the task bar
-            const segmentsHTML = task.stages.map(st => {
+            const segmentsHTML = task.stages.map((st, stIdx) => {
               const stMeta = STAGE_META[st.type] || STAGE_META.DELIVERY;
               const segFlex = Math.max(1, Number(st.days) || 1);
               return `
                 <div style="flex: ${segFlex} 1 0%;"
-                  class="h-full ${stMeta.bgClass} px-2 flex items-center justify-between gap-1 min-w-0 border-r border-white/20 last:border-r-0 overflow-hidden">
+                  class="relative h-full ${stMeta.bgClass} px-2 flex items-center justify-between gap-1 min-w-0 border-r border-white/20 last:border-r-0 overflow-hidden">
                   <span class="text-[10.5px] font-semibold truncate min-w-0">${stMeta.short}</span>
-                  <span class="text-[9.5px] opacity-85 shrink-0">${st.days}d</span>
+                  <span class="stage-days-label text-[9.5px] opacity-85 shrink-0">${st.days}d</span>
+                  ${isPresentationMode ? '' : `<span data-stage-idx="${stIdx}" title="Arraste para ajustar a duração da etapa"
+                    class="stage-resize-handle absolute right-0 top-0 h-full w-2 cursor-col-resize hover:bg-white/40"></span>`}
                 </div>
               `;
             }).join('');
@@ -1306,6 +1308,7 @@
       });
 
       bindDragEvents();
+      bindStageResizeEvents();
     }
 
     // --- REORDER (iniciativas e tarefas) via alça ☰ ---
@@ -1556,6 +1559,50 @@
       });
     }
 
+    // --- RESIZE DE ETAPAS (arrastar a borda direita de cada etapa) ---
+    function bindStageResizeEvents() {
+      document.querySelectorAll('.task-bar').forEach(bar => {
+        const segments = Array.from(bar.children).filter(el => el.querySelector('.stage-resize-handle'));
+        bar.querySelectorAll('.stage-resize-handle').forEach(handle => {
+          handle.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || isPresentationMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+            hideTaskTooltip();
+            const init = state.initiatives.find(i => i.id === bar.dataset.initId);
+            const task = init?.tasks.find(t => t.id === bar.dataset.taskId);
+            const stIdx = Number(handle.dataset.stageIdx);
+            const stage = task?.stages[stIdx];
+            if (!stage) return;
+            const segment = segments[stIdx];
+            const label = segment.querySelector('.stage-days-label');
+            const containerWidth = bar.parentElement.getBoundingClientRect().width;
+            const startX = e.clientX;
+            const origDays = Math.max(1, Number(stage.days) || 1);
+            const origTotal = getTaskTotalDays(task);
+            const maxDays = Math.max(origDays, origDays + (TOTAL_DAYS - (task.startDay + origTotal - 1)));
+            document.body.style.cursor = 'col-resize';
+            function onMouseMove(ev) {
+              const deltaDays = Math.round(((ev.clientX - startX) / containerWidth) * TOTAL_DAYS);
+              const newDays = Math.max(1, Math.min(maxDays, origDays + deltaDays));
+              stage.days = newDays;
+              segment.style.flex = `${newDays} 1 0%`;
+              label.textContent = `${newDays}d`;
+              bar.style.width = `${Math.max(2, (getTaskTotalDays(task) / TOTAL_DAYS) * 100)}%`;
+            }
+            function onMouseUp() {
+              window.removeEventListener('mousemove', onMouseMove);
+              window.removeEventListener('mouseup', onMouseUp);
+              document.body.style.cursor = '';
+              if (stage.days !== origDays) saveState();
+              renderAll();
+            }
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
+          });
+        });
+      });
+    }
     // --- INLINE EDITING ---
     function editInlineText(key, promptTitle) {
       if (isPresentationMode) return;
