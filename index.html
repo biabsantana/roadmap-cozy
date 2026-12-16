@@ -1773,7 +1773,8 @@
         return `
           <div class="stage-row bg-cream border border-sand rounded-xl p-2.5 space-y-2">
             <div class="flex items-center gap-2">
-              <select class="stage-type-select flex-1 bg-white border border-sand rounded-lg px-2.5 py-1.5 text-espresso font-semibold">
+              <select required class="stage-type-select flex-1 bg-white border border-sand rounded-lg px-2.5 py-1.5 text-espresso font-semibold">
+                <option value="" disabled hidden ${st.type ? '' : 'selected'}>Selecionar etapa</option>
                 <option value="DISCOVERY_PM" ${st.type === 'DISCOVERY_PM' ? 'selected' : ''}>Discovery PM/PD</option>
                 <option value="DISCOVERY_TECH" ${st.type === 'DISCOVERY_TECH' ? 'selected' : ''}>Discovery Técnico</option>
                 <option value="DELIVERY" ${st.type === 'DELIVERY' ? 'selected' : ''}>Delivery</option>
@@ -1815,7 +1816,7 @@
       return rows.map((row, idx) => ({
         id: `st-${idx}-${Date.now()}`,
         type: row.querySelector('.stage-type-select').value,
-        days: Math.max(1, Number(row.querySelector('.stage-days-input').value) || 1),
+        days: Math.max(0, Number(row.querySelector('.stage-days-input').value) || 0),
         req: {
           PD: Math.max(0, Number(row.querySelector('.stage-pd-input').value) || 0),
           BE: Math.max(0, Number(row.querySelector('.stage-be-input').value) || 0),
@@ -1826,7 +1827,7 @@
 
     function addStageRow() {
       const current = getStageRowsFromModal();
-      current.push({ id: `st-${Date.now()}`, type: 'DELIVERY', days: 5, req: { PD: 0, BE: 1, FE: 0 } });
+      current.push({ id: `st-${Date.now()}`, type: '', days: 0, req: { PD: 0, BE: 0, FE: 0 } });
       renderStageRowsInModal(current);
     }
 
