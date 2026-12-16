@@ -135,7 +135,7 @@
             <span id="mainTitleDisplay">Roadmap Trimestral • Squad Aurora</span>
             <span class="edit-icon text-sm font-sans font-normal text-mediumBrown opacity-60">✎</span>
           </h1>
-          <p class="text-xs sm:text-sm text-mediumBrown">
+          <p id="editHintText" class="text-xs sm:text-sm text-mediumBrown">
             Clique nos títulos para personalizar o time/quarter • Arraste tarefas na linha do tempo (1 sprint = 10 dias úteis).
           </p>
         </div>
@@ -290,7 +290,7 @@
         </div>
 
         <!-- Sprint Capacity Summary Footer -->
-        <div class="grid grid-cols-12 bg-beige/95 border-t border-sand rounded-b-3xl">
+        <div id="sprintCapacitySummary" class="grid grid-cols-12 bg-beige/95 border-t border-sand rounded-b-3xl">
           <div class="col-span-4 px-5 py-3 border-r border-sand flex flex-col justify-center">
             <span class="text-xs font-bold text-espresso">Ocupação da Squad por Sprint</span>
             <span id="teamBaseSummary" class="text-[11px] text-mediumBrown">Base: 1 PD • 3 BE • 2 FE</span>
@@ -1109,7 +1109,7 @@
       const details = document.getElementById('conflictDetails');
       const conflictedSprints = sprintsData.filter(s => s.conflicts.length > 0);
 
-      if (conflictedSprints.length === 0) {
+      if (isPresentationMode || conflictedSprints.length === 0) {
         banner.classList.add('hidden');
         return;
       }
@@ -1639,6 +1639,8 @@
       document.getElementById('toolbarActions').classList.toggle('hidden', isPresentationMode);
       document.getElementById('presentationExitBar').classList.toggle('hidden', !isPresentationMode);
       document.querySelectorAll('.edit-icon').forEach(el => el.classList.toggle('hidden', isPresentationMode));
+      document.getElementById('editHintText').classList.toggle('hidden', isPresentationMode);
+      document.getElementById('sprintCapacitySummary').classList.toggle('hidden', isPresentationMode);
       renderAll();
     }
 
