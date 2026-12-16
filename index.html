@@ -1171,6 +1171,11 @@
         macroRow.innerHTML = `
           <div class="col-span-4 px-4 py-2.5 border-r border-sand flex items-center justify-between gap-2 min-w-0">
             <div class="flex items-center gap-2 min-w-0">
+              ${isPresentationMode ? '' : `
+                <span draggable="true" title="Arraste para reordenar a iniciativa"
+                  ondragstart="onReorderDragStart(event, 'init', '${init.id}')" ondragend="onReorderDragEnd()"
+                  class="shrink-0 cursor-grab select-none text-sm leading-none text-mediumBrown hover:text-espresso">☰</span>
+              `}
               <button onclick="toggleInitiativeCollapse('${init.id}')"
                 class="w-6 h-6 rounded-lg bg-beige hover:bg-sand/70 text-espresso text-xs font-bold flex items-center justify-center shrink-0 transition">
                 ${init.collapsed ? '▸' : '▾'}
@@ -1244,7 +1249,12 @@
             taskRow.className = 'grid grid-cols-12 items-center min-h-[54px] border-t border-sand/50 bg-cream/90';
 
             taskRow.innerHTML = `
-              <div class="col-span-4 pl-11 pr-4 py-2 border-r border-sand flex items-center justify-between gap-2 min-w-0">
+              <div class="relative col-span-4 pl-11 pr-4 py-2 border-r border-sand flex items-center justify-between gap-2 min-w-0">
+                ${isPresentationMode ? '' : `
+                  <span draggable="true" title="Arraste para reordenar a tarefa"
+                    ondragstart="onReorderDragStart(event, 'task', '${task.id}', '${init.id}')" ondragend="onReorderDragEnd()"
+                    class="absolute left-6 top-1/2 -translate-y-1/2 cursor-grab select-none text-sm leading-none text-mediumBrown hover:text-espresso">☰</span>
+                `}
                 <div onclick="${isPresentationMode ? `openTaskViewModal('${init.id}', '${task.id}')` : `openTaskModal('${init.id}', '${task.id}')`}"
                   class="min-w-0 cursor-pointer group">
                   <div class="flex items-center gap-1.5">
@@ -1286,14 +1296,79 @@
               </div>
             `;
 
+            bindReorderDrop(taskRow, 'task', task.id, init.id);
             groupWrapper.appendChild(taskRow);
           });
         }
 
+        bindReorderDrop(groupWrapper, 'init', init.id);
         body.appendChild(groupWrapper);
       });
 
       bindDragEvents();
+    }
+
+    // --- REORDER (iniciativas e tarefas) via alça ☰ ---
+    let reorderDrag = null;
+
+    function onReorderDragStart(e, type, id, initId) {
+      reorderDrag = { type, id, initId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', id);
+      const row = e.target.closest('.grid');
+      if (row) e.dataTransfer.setDragImage(row, 20, 20);
+      hideTaskTooltip();
+    }
+
+    function clearReorderIndicators() {
+      document.querySelectorAll('[data-reorder-target]').forEach(el => { el.style.boxShadow = ''; });
+    }
+
+    function onReorderDragEnd() {
+      reorderDrag = null;
+      clearReorderIndicators();
+    }
+
+    function bindReorderDrop(el, type, id, initId) {
+      if (isPresentationMode) return;
+      el.dataset.reorderTarget = '1';
+      const isValid = () => reorderDrag && reorderDrag.type === type &&
+        (type === 'init' || reorderDrag.initId === initId);
+      const isAfter = (e) => {
+        const r = el.getBoundingClientRect();
+        return e.clientY > r.top + r.height / 2;
+      };
+      el.addEventListener('dragover', (e) => {
+        if (!isValid()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        clearReorderIndicators();
+        el.style.boxShadow = isAfter(e) ? '0 3px 0 0 #A64B38' : '0 -3px 0 0 #A64B38';
+      });
+      el.addEventListener('drop', (e) => {
+        if (!isValid()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const after = isAfter(e);
+        const drag = reorderDrag;
+        onReorderDragEnd();
+        if (drag.id === id) return;
+        let list;
+        if (type === 'init') {
+          list = state.initiatives;
+        } else {
+          list = state.initiatives.find(i => i.id === initId)?.tasks;
+        }
+        if (!list) return;
+        const from = list.findIndex(x => x.id === drag.id);
+        if (from < 0) return;
+        const [moved] = list.splice(from, 1);
+        const target = list.findIndex(x => x.id === id);
+        if (target < 0) { list.splice(from, 0, moved); return; }
+        list.splice(after ? target + 1 : target, 0, moved);
+        saveState();
+        renderAll();
+      });
     }
 
     function renderSprintFooter(sprintsData) {
