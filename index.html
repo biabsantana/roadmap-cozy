@@ -527,11 +527,11 @@
   <div id="backupModal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-xs items-center justify-center p-4">
     <div class="bg-cream border border-sand rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
       <div class="flex items-center justify-between">
-        <h2 class="font-serif text-xl font-bold text-espresso">Backup & Portabilidade (Schema v2)</h2>
+        <h2 class="font-serif text-xl font-bold text-espresso">Backup & Portabilidade</h2>
         <button onclick="closeBackupModal()" class="text-mediumBrown hover:text-espresso text-lg font-bold">✕</button>
       </div>
       <p class="text-mediumBrown leading-relaxed">
-        Seus dados ficam salvos automaticamente no navegador (<code class="bg-beige px-1.5 py-0.5 rounded">localStorage</code>) e o backup JSON é retrocompatível com todas as versões.
+        Seus dados ficam salvos automaticamente no navegador (<code class="bg-beige px-1.5 py-0.5 rounded">localStorage</code>).
       </p>
 
       <div class="space-y-2.5">
@@ -547,7 +547,7 @@
         <button onclick="exportJSON()"
           class="w-full text-left p-3.5 rounded-2xl bg-beige border border-sand hover:bg-sand/40 transition flex items-center justify-between">
           <div>
-            <div class="font-bold text-sm text-espresso">📦 Exportar Backup JSON (v2)</div>
+            <div class="font-bold text-sm text-espresso">📦 Exportar Backup JSON</div>
             <div class="text-[11px] text-mediumBrown">Salva um arquivo .json leve padronizado para guardar ou restaurar depois.</div>
           </div>
           <span class="text-base">↓</span>
@@ -555,8 +555,8 @@
 
         <label class="w-full text-left p-3.5 rounded-2xl bg-beige border border-sand hover:bg-sand/40 transition flex items-center justify-between cursor-pointer">
           <div>
-            <div class="font-bold text-sm text-espresso">📥 Importar Backup JSON (v1 ou v2)</div>
-          <div class="text-[11px] text-mediumBrown">Carrega um backup antigo ou atual sem perder compatibilidade.</div>
+            <div class="font-bold text-sm text-espresso">📥 Importar Backup JSON</div>
+          <div class="text-[11px] text-mediumBrown">Carrega um backup salvo anteriormente para restaurar seu roadmap.</div>
         </div>
         <span class="text-base">↑</span>
         <input id="importJsonInput" type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
@@ -566,9 +566,14 @@
     <div id="backupStatusBanner" class="hidden rounded-xl bg-coffee/10 border border-coffee/30 px-3 py-2 text-[11px] font-semibold text-coffee"></div>
 
     <div class="pt-2 border-t border-sand flex items-center justify-between">
-        <button onclick="resetToDefaultData()" class="text-[11px] text-wine hover:underline font-semibold">
-          Restaurar exemplo padrão
-        </button>
+        <div class="flex items-center gap-4">
+          <button onclick="resetToDefaultData()" class="text-[11px] text-wine hover:underline font-semibold">
+            Restaurar exemplo padrão
+          </button>
+          <button onclick="clearAllData()" class="text-[11px] text-wine hover:underline font-semibold">
+            Limpar todos os dados
+          </button>
+        </div>
         <button onclick="closeBackupModal()" class="px-4 py-2 rounded-xl bg-beige text-espresso font-semibold">
           Fechar
         </button>
@@ -2170,6 +2175,15 @@
     function resetToDefaultData() {
       localStorage.removeItem(STORAGE_KEY);
       state = migrateStateToLatest(DEFAULT_STATE);
+      saveState();
+      closeBackupModal();
+      renderAll();
+    }
+
+    function clearAllData() {
+      const ok = confirm('Apagar todas as iniciativas, tarefas e férias e começar do zero?\n\nEssa ação não pode ser desfeita. Exporte um backup antes se quiser guardar os dados atuais.');
+      if (!ok) return;
+      state = migrateStateToLatest({ ...state, initiatives: [], absences: [] });
       saveState();
       closeBackupModal();
       renderAll();
