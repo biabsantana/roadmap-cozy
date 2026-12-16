@@ -241,8 +241,8 @@
                 <span id="monthName0">Janeiro</span> <span class="edit-icon text-[10px] font-sans text-mediumBrown opacity-50">✎</span>
               </div>
               <div class="grid grid-cols-2 text-[11px] font-semibold text-mediumBrown">
-                <div class="py-1.5 text-center border-r border-sand/60">Sprint 1 <span class="block text-[9px] font-normal opacity-75">Dias 1–10</span></div>
-                <div class="py-1.5 text-center">Sprint 2 <span class="block text-[9px] font-normal opacity-75">Dias 11–20</span></div>
+                <div class="py-1.5 text-center border-r border-sand/60">Sprint 1 <button onclick="openSprintExport(1)" aria-label="Exportar Sprint 1" class="sprint-export-btn ml-0.5 w-4 h-4 rounded bg-cream hover:bg-sand/70 border border-sand text-[9px] leading-none text-espresso align-middle transition">⬇</button> <span class="block text-[9px] font-normal opacity-75">Dias 1–10</span></div>
+                <div class="py-1.5 text-center">Sprint 2 <button onclick="openSprintExport(2)" aria-label="Exportar Sprint 2" class="sprint-export-btn ml-0.5 w-4 h-4 rounded bg-cream hover:bg-sand/70 border border-sand text-[9px] leading-none text-espresso align-middle transition">⬇</button> <span class="block text-[9px] font-normal opacity-75">Dias 11–20</span></div>
               </div>
             </div>
 
@@ -253,8 +253,8 @@
                 <span id="monthName1">Fevereiro</span> <span class="edit-icon text-[10px] font-sans text-mediumBrown opacity-50">✎</span>
               </div>
               <div class="grid grid-cols-2 text-[11px] font-semibold text-mediumBrown">
-                <div class="py-1.5 text-center border-r border-sand/60">Sprint 3 <span class="block text-[9px] font-normal opacity-75">Dias 21–30</span></div>
-                <div class="py-1.5 text-center">Sprint 4 <span class="block text-[9px] font-normal opacity-75">Dias 31–40</span></div>
+                <div class="py-1.5 text-center border-r border-sand/60">Sprint 3 <button onclick="openSprintExport(3)" aria-label="Exportar Sprint 3" class="sprint-export-btn ml-0.5 w-4 h-4 rounded bg-cream hover:bg-sand/70 border border-sand text-[9px] leading-none text-espresso align-middle transition">⬇</button> <span class="block text-[9px] font-normal opacity-75">Dias 21–30</span></div>
+                <div class="py-1.5 text-center">Sprint 4 <button onclick="openSprintExport(4)" aria-label="Exportar Sprint 4" class="sprint-export-btn ml-0.5 w-4 h-4 rounded bg-cream hover:bg-sand/70 border border-sand text-[9px] leading-none text-espresso align-middle transition">⬇</button> <span class="block text-[9px] font-normal opacity-75">Dias 31–40</span></div>
               </div>
             </div>
 
@@ -265,8 +265,8 @@
                 <span id="monthName2">Março</span> <span class="edit-icon text-[10px] font-sans text-mediumBrown opacity-50">✎</span>
               </div>
               <div class="grid grid-cols-2 text-[11px] font-semibold text-mediumBrown">
-                <div class="py-1.5 text-center border-r border-sand/60">Sprint 5 <span class="block text-[9px] font-normal opacity-75">Dias 41–50</span></div>
-                <div class="py-1.5 text-center">Sprint 6 <span class="block text-[9px] font-normal opacity-75">Dias 51–60</span></div>
+                <div class="py-1.5 text-center border-r border-sand/60">Sprint 5 <button onclick="openSprintExport(5)" aria-label="Exportar Sprint 5" class="sprint-export-btn ml-0.5 w-4 h-4 rounded bg-cream hover:bg-sand/70 border border-sand text-[9px] leading-none text-espresso align-middle transition">⬇</button> <span class="block text-[9px] font-normal opacity-75">Dias 41–50</span></div>
+                <div class="py-1.5 text-center">Sprint 6 <button onclick="openSprintExport(6)" aria-label="Exportar Sprint 6" class="sprint-export-btn ml-0.5 w-4 h-4 rounded bg-cream hover:bg-sand/70 border border-sand text-[9px] leading-none text-espresso align-middle transition">⬇</button> <span class="block text-[9px] font-normal opacity-75">Dias 51–60</span></div>
               </div>
             </div>
           </div>
@@ -581,6 +581,22 @@
     </div>
   </div>
 
+  <!-- MODAL: Export Sprint -->
+  <div id="sprintExportModal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-cream border border-sand rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 id="sprintExportTitle" class="font-serif text-xl font-bold text-espresso">Exportar Sprint</h2>
+        <button onclick="closeSprintExport()" class="text-mediumBrown hover:text-espresso text-lg font-bold">✕</button>
+      </div>
+      <p class="text-mediumBrown">Tarefas e etapas que começam nesta sprint.</p>
+      <textarea id="sprintExportText" readonly rows="12"
+        class="w-full bg-white border border-sand rounded-xl px-3 py-2 text-[12px] leading-relaxed text-espresso font-mono resize-none"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="downloadSprintExport()" class="px-4 py-2 rounded-xl bg-beige border border-sand text-espresso font-semibold hover:bg-sand/40 transition">Baixar .txt</button>
+        <button id="sprintExportCopyBtn" onclick="copySprintExport()" class="px-4 py-2 rounded-xl bg-coffee hover:bg-espresso text-cream font-semibold transition">Copiar</button>
+      </div>
+    </div>
+  </div>
   <!-- Embedded Portable State Placeholder -->
   <script id="embedded-roadmap-data" type="application/json">null</script>
 
@@ -1132,6 +1148,7 @@
       document.getElementById('toggleAllBtn').textContent = state.initiatives.some(i => !i.collapsed) ? '▾' : '▸';
       document.getElementById('toggleAllBtn').classList.toggle('hidden', isPresentationMode);
       document.getElementById('newInitiativeBtn').classList.toggle('hidden', isPresentationMode);
+      document.querySelectorAll('.sprint-export-btn').forEach(el => el.classList.toggle('hidden', isPresentationMode));
 
 
       const sprintsData = calculateSprintCapacity();
@@ -2180,6 +2197,68 @@
       renderAll();
     }
 
+    // --- EXPORT SPRINT (etapas que começam na sprint) ---
+    let exportedSprintNum = 1;
+    function buildSprintExportText(num) {
+      const firstDay = (num - 1) * 10 + 1;
+      const lines = [`Sprint ${num} (${formatConflictRangeLabel(firstDay, num * 10)})`, ''];
+      let total = 0;
+      state.initiatives.forEach(init => {
+        const items = [];
+        init.tasks.forEach(task => {
+          let cursorDay = task.startDay;
+          (task.stages || []).forEach(st => {
+            const stStart = cursorDay;
+            const stEnd = Math.min(TOTAL_DAYS, cursorDay + Math.max(1, Number(st.days) || 1) - 1);
+            if (stStart <= TOTAL_DAYS && dayToSprintNum(stStart) === num) {
+              items.push(`- ${task.title} (${(STAGE_META[st.type] || STAGE_META.DELIVERY).label})`);
+            }
+            cursorDay = stEnd + 1;
+          });
+        });
+        if (items.length > 0) {
+          total += items.length;
+          lines.push(init.title, ...items, '');
+        }
+      });
+      if (total === 0) lines.push('Nenhuma tarefa ou etapa começa nesta sprint.');
+      return lines.join('\n').trimEnd() + '\n';
+    }
+    function openSprintExport(num) {
+      exportedSprintNum = num;
+      document.getElementById('sprintExportTitle').textContent = `Exportar Sprint ${num}`;
+      document.getElementById('sprintExportText').value = buildSprintExportText(num);
+      document.getElementById('sprintExportCopyBtn').textContent = 'Copiar';
+      const modal = document.getElementById('sprintExportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeSprintExport() {
+      const modal = document.getElementById('sprintExportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    async function copySprintExport() {
+      const area = document.getElementById('sprintExportText');
+      try {
+        await navigator.clipboard.writeText(area.value);
+      } catch (e) {
+        area.select();
+        document.execCommand('copy');
+      }
+      const btn = document.getElementById('sprintExportCopyBtn');
+      btn.textContent = 'Copiado!';
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
+    }
+    function downloadSprintExport() {
+      const blob = new Blob([document.getElementById('sprintExportText').value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sprint-${exportedSprintNum}-${state.quarterLabel.toLowerCase().replace(/\s+/g, '-')}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
     function clearAllData() {
       const ok = confirm('Apagar todas as iniciativas, tarefas e férias e começar do zero?\n\nEssa ação não pode ser desfeita. Exporte um backup antes se quiser guardar os dados atuais.');
       if (!ok) return;
